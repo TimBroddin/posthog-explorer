@@ -62,10 +62,40 @@ export function ProjectCard({
     shortId: i.shortId
   })
 
+  const projectItem = (): StarredItem => ({
+    type: "project",
+    projectId: project.id,
+    projectName: project.name,
+    itemId: project.id,
+    itemName: project.name
+  })
+
   return (
     <div className="project-card">
       <div className="project-header" onClick={onToggle}>
         <span className="project-name">{project.name}</span>
+        <span className="project-actions">
+          <button
+            className={`row-btn star-btn ${isStarred(projectItem()) ? "is-starred" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onToggleStar(projectItem())
+            }}
+            title={
+              isStarred(projectItem()) ? "Unstar project" : "Star project"
+            }>
+            {isStarred(projectItem()) ? "★" : "☆"}
+          </button>
+          <button
+            className="row-btn home-btn"
+            onClick={(e) => {
+              e.stopPropagation()
+              onOpenItem(null, projectItem())
+            }}
+            title="Open project homepage">
+            ↗
+          </button>
+        </span>
         <span className="project-chevron">{expanded ? "▼" : "▶"}</span>
       </div>
 
