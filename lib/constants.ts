@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   demoMode: false
 }
 
-export const MAX_RECENTS = 10
+export const MAX_RECENTS = 25
 
 export const REFRESH_ALARM_NAME = "posthog-refresh"
 

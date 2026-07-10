@@ -556,3 +556,10 @@ body::-webkit-scrollbar-thumb:hover {
 .starred-row:active {
   cursor: grabbing;
 }
+
+/* Recent row timestamp */
+.recent-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}

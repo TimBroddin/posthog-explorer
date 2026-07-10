@@ -477,7 +477,12 @@ function Popup() {
       )}
 
       {activeTab === "recent" && (
-        <RecentTab recents={recents} onOpenRecent={handleOpenRecent} />
+        <RecentTab
+          recents={recents}
+          isStarred={isStarred}
+          onOpenRecent={handleOpenRecent}
+          onToggleStar={handleToggleStar}
+        />
       )}
     </div>
   )
