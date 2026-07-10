@@ -71,3 +71,27 @@ export function orderStarredGroups(
     return ai - bi
   })
 }
+
+export function reorderWithinGroup(
+  all: StarredItem[],
+  projectId: number,
+  fromKey: string,
+  toKey: string
+): StarredItem[] {
+  const indexes: number[] = []
+  all.forEach((item, i) => {
+    if (item.projectId === projectId) indexes.push(i)
+  })
+  const groupItems = indexes.map((i) => all[i])
+  const from = groupItems.findIndex((item) => starKey(item) === fromKey)
+  const to = groupItems.findIndex((item) => starKey(item) === toKey)
+  if (from === -1 || to === -1) return all
+  const reordered = [...groupItems]
+  const [moved] = reordered.splice(from, 1)
+  reordered.splice(to, 0, moved)
+  const next = [...all]
+  indexes.forEach((allIndex, j) => {
+    next[allIndex] = reordered[j]
+  })
+  return next
+}

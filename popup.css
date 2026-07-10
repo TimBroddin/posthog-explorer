@@ -539,3 +539,20 @@ body::-webkit-scrollbar-thumb:hover {
   color: var(--text-muted);
   font-size: 12px;
 }
+
+/* Starred tab drag affordances */
+.starred-group-header {
+  cursor: grab;
+}
+
+.starred-group-header:active {
+  cursor: grabbing;
+}
+
+.starred-row {
+  cursor: grab;
+}
+
+.starred-row:active {
+  cursor: grabbing;
+}

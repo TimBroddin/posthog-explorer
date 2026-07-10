@@ -1,23 +1,183 @@
-import { orderStarredGroups, starIcon, starKey, starUrl } from "~lib/starring"
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent
+} from "@dnd-kit/core"
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { useMemo } from "react"
+
+import {
+  orderStarredGroups,
+  starIcon,
+  starKey,
+  starUrl,
+  type StarredGroup
+} from "~lib/starring"
 import type { Settings, StarredItem } from "~lib/types"
 
-export function StarredTab({
-  settings,
-  isStarred,
+function SortableStarRow({
+  item,
+  instanceUrl,
+  disabled,
   onOpenItem,
   onToggleStar
 }: {
-  settings: Settings
-  isStarred: (item: StarredItem) => boolean
+  item: StarredItem
+  instanceUrl: string
+  disabled: boolean
   onOpenItem: (e: React.MouseEvent | null, item: StarredItem) => void
   onToggleStar: (item: StarredItem) => void
 }) {
-  const groups = orderStarredGroups(
-    settings.starredItems,
-    settings.starredProjectOrder
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({
+    id: starKey(item),
+    disabled
+  })
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined
+  }
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="starred-row"
+      {...attributes}
+      {...listeners}>
+      <a
+        className="recent-item"
+        href={starUrl(item, instanceUrl)}
+        onClick={(e) => onOpenItem(e, item)}>
+        <span className="recent-icon">{starIcon(item)}</span>
+        <span className="recent-name">{item.itemName}</span>
+      </a>
+      <button
+        className="star-btn is-starred"
+        onClick={() => onToggleStar(item)}
+        title="Unstar">
+        ★
+      </button>
+    </div>
+  )
+}
+
+function SortableStarGroup({
+  group,
+  disabled,
+  children
+}: {
+  group: StarredGroup
+  disabled: boolean
+  children: React.ReactNode
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({
+    id: `group-${group.projectId}`,
+    disabled
+  })
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined
+  }
+  return (
+    <div ref={setNodeRef} style={style}>
+      <div
+        className="section-header starred-group-header"
+        {...attributes}
+        {...listeners}>
+        {group.projectName}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function StarredTab({
+  settings,
+  search,
+  onSearchChange,
+  isStarred,
+  onOpenItem,
+  onToggleStar,
+  onReorderItems,
+  onReorderGroups
+}: {
+  settings: Settings
+  search: string
+  onSearchChange: (v: string) => void
+  isStarred: (item: StarredItem) => boolean
+  onOpenItem: (e: React.MouseEvent | null, item: StarredItem) => void
+  onToggleStar: (item: StarredItem) => void
+  onReorderItems: (projectId: number, fromKey: string, toKey: string) => void
+  onReorderGroups: (orderedProjectIds: number[]) => void
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
-  if (groups.length === 0) {
+  const groups = useMemo(
+    () =>
+      orderStarredGroups(settings.starredItems, settings.starredProjectOrder),
+    [settings.starredItems, settings.starredProjectOrder]
+  )
+
+  const q = search.trim().toLowerCase()
+  const searching = q.length > 0
+  const filtered = useMemo(() => {
+    if (!searching) return groups
+    return groups
+      .map((g) => ({
+        ...g,
+        items: g.items.filter(
+          (it) =>
+            it.itemName.toLowerCase().includes(q) ||
+            it.projectName.toLowerCase().includes(q)
+        )
+      }))
+      .filter((g) => g.items.length > 0)
+  }, [groups, q, searching])
+
+  function handleGroupDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+    const ids = groups.map((g) => g.projectId)
+    const from = ids.indexOf(Number(String(active.id).replace("group-", "")))
+    const to = ids.indexOf(Number(String(over.id).replace("group-", "")))
+    if (from === -1 || to === -1) return
+    const next = [...ids]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    onReorderGroups(next)
+  }
+
+  if (settings.starredItems.length === 0) {
     return (
       <div className="no-results">
         Nothing starred yet. Hover any project, tool, dashboard or insight and
@@ -28,30 +188,65 @@ export function StarredTab({
 
   return (
     <>
-      {groups.map((group) => (
-        <div key={group.projectId}>
-          <div className="section-header">{group.projectName}</div>
-          <div className="recents">
-            {group.items.map((item) => (
-              <div key={starKey(item)} className="starred-row">
-                <a
-                  className="recent-item"
-                  href={starUrl(item, settings.instanceUrl)}
-                  onClick={(e) => onOpenItem(e, item)}>
-                  <span className="recent-icon">{starIcon(item)}</span>
-                  <span className="recent-name">{item.itemName}</span>
-                </a>
-                <button
-                  className="star-btn is-starred"
-                  onClick={() => onToggleStar(item)}
-                  title="Unstar">
-                  ★
-                </button>
-              </div>
+      <div className="search">
+        <input
+          type="text"
+          placeholder="Search starred..."
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          autoFocus
+        />
+      </div>
+      {filtered.length === 0 ? (
+        <div className="no-results">No matches found</div>
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleGroupDragEnd}>
+          <SortableContext
+            items={filtered.map((g) => `group-${g.projectId}`)}
+            strategy={verticalListSortingStrategy}>
+            {filtered.map((group) => (
+              <SortableStarGroup
+                key={group.projectId}
+                group={group}
+                disabled={searching}>
+                <div className="recents">
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={(e: DragEndEvent) => {
+                      const { active, over } = e
+                      if (over && active.id !== over.id) {
+                        onReorderItems(
+                          group.projectId,
+                          String(active.id),
+                          String(over.id)
+                        )
+                      }
+                    }}>
+                    <SortableContext
+                      items={group.items.map(starKey)}
+                      strategy={verticalListSortingStrategy}>
+                      {group.items.map((item) => (
+                        <SortableStarRow
+                          key={starKey(item)}
+                          item={item}
+                          instanceUrl={settings.instanceUrl}
+                          disabled={searching}
+                          onOpenItem={onOpenItem}
+                          onToggleStar={onToggleStar}
+                        />
+                      ))}
+                    </SortableContext>
+                  </DndContext>
+                </div>
+              </SortableStarGroup>
             ))}
-          </div>
-        </div>
-      ))}
+          </SortableContext>
+        </DndContext>
+      )}
     </>
   )
 }

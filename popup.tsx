@@ -6,7 +6,7 @@ import { RecentTab } from "~components/RecentTab"
 import { StarredTab } from "~components/StarredTab"
 import { fetchProjectDetails } from "~lib/api"
 import { DEMO_DATA, DEMO_RECENTS, TOOLS } from "~lib/constants"
-import { starIcon, starKey, starUrl } from "~lib/starring"
+import { reorderWithinGroup, starIcon, starKey, starUrl } from "~lib/starring"
 import {
   addRecent,
   getCachedData,
@@ -37,6 +37,7 @@ function Popup() {
   const [showDashboards, setShowDashboards] = useState<Set<number>>(new Set())
   const [showInsights, setShowInsights] = useState<Set<number>>(new Set())
   const [search, setSearch] = useState("")
+  const [starredSearch, setStarredSearch] = useState("")
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTabState] = useState<"all" | "starred" | "recent">(
     "all"
@@ -217,6 +218,38 @@ function Popup() {
       }
       const updated = await saveSettings({ starredItems })
       setSettings(updated)
+    },
+    [settings, demoMode]
+  )
+
+  const handleReorderStarredItems = useCallback(
+    async (projectId: number, fromKey: string, toKey: string) => {
+      if (!settings) return
+      const starredItems = reorderWithinGroup(
+        settings.starredItems,
+        projectId,
+        fromKey,
+        toKey
+      )
+      if (demoMode) {
+        setSettings({ ...settings, starredItems })
+        return
+      }
+      setSettings(await saveSettings({ starredItems }))
+    },
+    [settings, demoMode]
+  )
+
+  const handleReorderStarredGroups = useCallback(
+    async (orderedProjectIds: number[]) => {
+      if (!settings) return
+      if (demoMode) {
+        setSettings({ ...settings, starredProjectOrder: orderedProjectIds })
+        return
+      }
+      setSettings(
+        await saveSettings({ starredProjectOrder: orderedProjectIds })
+      )
     },
     [settings, demoMode]
   )
@@ -433,9 +466,13 @@ function Popup() {
       {activeTab === "starred" && (
         <StarredTab
           settings={settings}
+          search={starredSearch}
+          onSearchChange={setStarredSearch}
           isStarred={isStarred}
           onOpenItem={handleOpenItem}
           onToggleStar={handleToggleStar}
+          onReorderItems={handleReorderStarredItems}
+          onReorderGroups={handleReorderStarredGroups}
         />
       )}
 

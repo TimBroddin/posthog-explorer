@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test"
 
-import { orderStarredGroups, starIcon, starKey, starUrl } from "./starring"
+import {
+  orderStarredGroups,
+  reorderWithinGroup,
+  starIcon,
+  starKey,
+  starUrl
+} from "./starring"
 import type { StarredItem } from "./types"
 
 const dash: StarredItem = {
@@ -130,5 +136,50 @@ describe("orderStarredGroups", () => {
     ]
     const groups = orderStarredGroups(more, [30])
     expect(groups.map((g) => g.projectId)).toEqual([30, 10, 20])
+  })
+})
+
+describe("reorderWithinGroup", () => {
+  const all: StarredItem[] = [
+    {
+      type: "dashboard",
+      projectId: 10,
+      projectName: "Alpha",
+      itemId: 1,
+      itemName: "A1"
+    },
+    {
+      type: "dashboard",
+      projectId: 20,
+      projectName: "Beta",
+      itemId: 2,
+      itemName: "B1"
+    },
+    {
+      type: "insight",
+      projectId: 10,
+      projectName: "Alpha",
+      itemId: 3,
+      itemName: "A2",
+      shortId: "x"
+    },
+    {
+      type: "tool",
+      projectId: 10,
+      projectName: "Alpha",
+      itemId: "replay",
+      itemName: "A3"
+    }
+  ]
+  test("reorders within a group, leaving other groups' positions untouched", () => {
+    const next = reorderWithinGroup(all, 10, "tool:10:replay", "dashboard:10:1")
+    expect(next.map((i) => i.itemName)).toEqual(["A3", "B1", "A1", "A2"])
+  })
+  test("moving down works", () => {
+    const next = reorderWithinGroup(all, 10, "dashboard:10:1", "insight:10:3")
+    expect(next.map((i) => i.itemName)).toEqual(["A2", "B1", "A1", "A3"])
+  })
+  test("unknown keys return the array unchanged", () => {
+    expect(reorderWithinGroup(all, 10, "nope", "dashboard:10:1")).toEqual(all)
   })
 })
