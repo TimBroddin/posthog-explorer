@@ -39,8 +39,8 @@ export interface CachedOrganization {
 export interface CachedProject {
   id: number
   name: string
-  dashboards?: Dashboard[]   // optional: lazy loaded on first expand
-  insights?: Insight[]       // optional: lazy loaded on first expand
+  dashboards?: Dashboard[] // optional: lazy loaded on first expand
+  insights?: Insight[] // optional: lazy loaded on first expand
 }
 
 export interface Dashboard {
@@ -55,18 +55,18 @@ export interface Insight {
 }
 
 export interface StarredItem {
-  type: "dashboard" | "insight"
+  type: "dashboard" | "insight" | "project" | "tool"
   projectId: number
   projectName: string
-  itemId: number
-  itemName: string
-  shortId?: string  // for insights URL
+  itemId: number | string // dashboard/insight id; projectId for projects; toolId ("replay") for tools
+  itemName: string // display name
+  shortId?: string // insights only
 }
 
 export interface CachedData {
   organizations: CachedOrganization[]
   lastRefreshed: number
-  lastError?: string  // stores last refresh error for popup display
+  lastError?: string // stores last refresh error for popup display
 }
 
 export interface RecentItem {
@@ -75,6 +75,7 @@ export interface RecentItem {
   icon: string
   projectName: string
   timestamp: number
+  starRef?: StarredItem // starrable identity, set when opened from the popup
 }
 
 export interface Settings {
@@ -84,12 +85,13 @@ export interface Settings {
   visibleTools: string[]
   expandedProjects: number[]
   projectToolOverrides: Record<number, string[]> // projectId → tool IDs (overrides global visibleTools)
-  orgOrder: string[]       // ordered org IDs — orgs not listed appear at the end
-  projectOrder: number[]   // ordered project IDs — projects not listed appear at the end
-  hiddenOrgs: string[]     // org IDs to hide from popup
+  orgOrder: string[] // ordered org IDs — orgs not listed appear at the end
+  projectOrder: number[] // ordered project IDs — projects not listed appear at the end
+  hiddenOrgs: string[] // org IDs to hide from popup
   hiddenProjects: number[] // project IDs to hide from popup
-  flatList: boolean        // show projects as flat list without org grouping
+  flatList: boolean // show projects as flat list without org grouping
   starredItems: StarredItem[]
+  starredProjectOrder: number[] // ordered project IDs for Starred-tab groups — unlisted groups appear after
   demoMode: boolean
 }
 

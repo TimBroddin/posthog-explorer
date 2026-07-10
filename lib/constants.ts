@@ -5,16 +5,31 @@ export const TOOLS: ToolDefinition[] = [
   { id: "insights", name: "Product Analytics", icon: "💡", path: "insights" },
   { id: "web", name: "Web Analytics", icon: "🌐", path: "web" },
   { id: "replay", name: "Session Replay", icon: "🎬", path: "replay" },
-  { id: "error_tracking", name: "Error Tracking", icon: "🐛", path: "error_tracking" },
+  {
+    id: "error_tracking",
+    name: "Error Tracking",
+    icon: "🐛",
+    path: "error_tracking"
+  },
   { id: "experiments", name: "Experiments", icon: "🧪", path: "experiments" },
-  { id: "feature_flags", name: "Feature Flags", icon: "🚩", path: "feature_flags" },
+  {
+    id: "feature_flags",
+    name: "Feature Flags",
+    icon: "🚩",
+    path: "feature_flags"
+  },
   { id: "surveys", name: "Surveys", icon: "📋", path: "surveys" },
   { id: "notebooks", name: "Notebooks", icon: "📓", path: "notebooks" },
   { id: "sql", name: "SQL", icon: "🔍", path: "sql" },
   { id: "persons", name: "Persons", icon: "👤", path: "persons" },
   { id: "cohorts", name: "Cohorts", icon: "👥", path: "cohorts" },
   { id: "events", name: "Events", icon: "📡", path: "events" },
-  { id: "data-management", name: "Data Management", icon: "🗄️", path: "data-management" },
+  {
+    id: "data-management",
+    name: "Data Management",
+    icon: "🗄️",
+    path: "data-management"
+  },
   { id: "annotations", name: "Annotations", icon: "📌", path: "annotations" },
   { id: "toolbar", name: "Toolbar", icon: "🔧", path: "toolbar" }
 ]
@@ -32,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hiddenProjects: [],
   flatList: false,
   starredItems: [],
+  starredProjectOrder: [],
   demoMode: false
 }
 
@@ -115,14 +131,46 @@ export const DEMO_SETTINGS: import("./types").Settings = {
   hiddenProjects: [],
   flatList: false,
   starredItems: [
-    { type: "dashboard", projectId: 1001, projectName: "Hogflix Web App", itemId: 1, itemName: "KPIs & North Star Metrics" },
-    { type: "insight", projectId: 1001, projectName: "Hogflix Web App", itemId: 2, itemName: "Signup → Activation Funnel", shortId: "def456" }
+    {
+      type: "dashboard",
+      projectId: 1001,
+      projectName: "Hogflix Web App",
+      itemId: 1,
+      itemName: "KPIs & North Star Metrics"
+    },
+    {
+      type: "insight",
+      projectId: 1001,
+      projectName: "Hogflix Web App",
+      itemId: 2,
+      itemName: "Signup → Activation Funnel",
+      shortId: "def456"
+    }
   ],
+  starredProjectOrder: [],
   demoMode: true
 }
 
 export const DEMO_RECENTS: import("./types").RecentItem[] = [
-  { name: "KPIs & North Star Metrics", url: "#", icon: "📊", projectName: "Hogflix Web App", timestamp: Date.now() - 60000 },
-  { name: "Weekly Active Users", url: "#", icon: "💡", projectName: "Hogflix Web App", timestamp: Date.now() - 120000 },
-  { name: "Mobile Engagement", url: "#", icon: "📊", projectName: "Hogflix Mobile", timestamp: Date.now() - 300000 }
+  {
+    name: "KPIs & North Star Metrics",
+    url: "#",
+    icon: "📊",
+    projectName: "Hogflix Web App",
+    timestamp: Date.now() - 60000
+  },
+  {
+    name: "Weekly Active Users",
+    url: "#",
+    icon: "💡",
+    projectName: "Hogflix Web App",
+    timestamp: Date.now() - 120000
+  },
+  {
+    name: "Mobile Engagement",
+    url: "#",
+    icon: "📊",
+    projectName: "Hogflix Mobile",
+    timestamp: Date.now() - 300000
+  }
 ]
