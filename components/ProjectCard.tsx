@@ -132,14 +132,25 @@ export function ProjectCard({
                 )
               }
               const item = toolItem(tool)
+              const starred = isStarred(item)
               return (
-                <a
-                  key={tool.id}
-                  className="tool-link"
-                  href={starUrl(item, instanceUrl)}
-                  onClick={(e) => onOpenItem(e, item)}>
-                  {tool.icon} {tool.name}
-                </a>
+                <span key={tool.id} className="tool-cell">
+                  <a
+                    className="tool-link"
+                    href={starUrl(item, instanceUrl)}
+                    onClick={(e) => onOpenItem(e, item)}>
+                    {tool.icon} {tool.name}
+                  </a>
+                  <button
+                    className={`tool-star star-btn ${starred ? "is-starred" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onToggleStar(item)
+                    }}
+                    title={starred ? "Unstar" : "Star"}>
+                    {starred ? "★" : "☆"}
+                  </button>
+                </span>
               )
             })}
           </div>

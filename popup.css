@@ -416,6 +416,31 @@ body::-webkit-scrollbar-thumb:hover {
   opacity: 1;
 }
 
+/* Tool tile stars (hover-reveal) */
+.tool-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tool-cell .tool-link {
+  flex: 1;
+  padding-right: 24px;
+}
+
+.tool-star {
+  position: absolute;
+  right: 2px;
+  font-size: 11px;
+  padding: 2px 4px;
+  opacity: 0;
+}
+
+.tool-cell:hover .tool-star,
+.tool-star.is-starred {
+  opacity: 1;
+}
+
 /* Starred row */
 .starred-row {
   display: flex;
