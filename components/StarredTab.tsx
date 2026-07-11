@@ -66,6 +66,8 @@ function SortableStarRow({
         className={`recent-item ${selectedKey === starKey(item) ? "is-selected" : ""}`}
         data-nav-key={starKey(item)}
         href={starUrl(item, instanceUrl)}
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
         onClick={(e) => onOpenItem(e, item)}>
         <span className="recent-icon">{starIcon(item)}</span>
         <span className="recent-name">{item.itemName}</span>

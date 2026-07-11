@@ -6,7 +6,13 @@ import { RecentTab } from "~components/RecentTab"
 import { StarredTab } from "~components/StarredTab"
 import { useKeyboardNav, type NavRow } from "~hooks/useKeyboardNav"
 import { fetchProjectDetails } from "~lib/api"
-import { DEMO_DATA, DEMO_RECENTS, DEMO_SETTINGS, TOOLS } from "~lib/constants"
+import {
+  DEFAULT_SETTINGS,
+  DEMO_DATA,
+  DEMO_RECENTS,
+  DEMO_SETTINGS,
+  TOOLS
+} from "~lib/constants"
 import {
   orderStarredGroups,
   reorderWithinGroup,
@@ -96,7 +102,10 @@ function Popup() {
       [key: string]: chrome.storage.StorageChange
     }) => {
       if (changes.settings?.newValue) {
-        const newSettings = changes.settings.newValue as Settings
+        const newSettings = {
+          ...DEFAULT_SETTINGS,
+          ...changes.settings.newValue
+        } as Settings
         if (newSettings.demoMode) {
           setSettings({
             ...newSettings,
