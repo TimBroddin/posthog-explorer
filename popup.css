@@ -441,6 +441,11 @@ body::-webkit-scrollbar-thumb:hover {
   opacity: 1;
 }
 
+.row-btn:focus-visible,
+.tool-star:focus-visible {
+  opacity: 1;
+}
+
 /* Starred row */
 .starred-row {
   display: flex;

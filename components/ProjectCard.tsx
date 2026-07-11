@@ -110,7 +110,7 @@ export function ProjectCard({
                   <a
                     key={tool.id}
                     className="tool-link"
-                    href="#"
+                    href={starUrl(toolItem(tool), instanceUrl)}
                     onClick={(e) => {
                       e.preventDefault()
                       onToggleDashboards()
@@ -124,7 +124,7 @@ export function ProjectCard({
                   <a
                     key={tool.id}
                     className="tool-link"
-                    href="#"
+                    href={starUrl(toolItem(tool), instanceUrl)}
                     onClick={(e) => {
                       e.preventDefault()
                       onToggleInsights()

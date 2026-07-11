@@ -13,7 +13,7 @@ A Chrome extension for quickly navigating your PostHog projects, dashboards, and
 - **Dashboard & insight browser** — Expand to see individual dashboards and saved insights per project
 - **Bookmark manager** — Star projects, tools, dashboards and insights; drag to reorder items and project groups in the Starred tab
 - **Project homepage** — Jump to a project's home with one click from any project row
-- **Keyboard quick-launch** — Open the popup with Ctrl+Shift+P / ⌘⇧P, type to filter, Enter to launch; arrow keys navigate everywhere
+- **Keyboard quick-launch** — Open the popup with Ctrl+Shift+P / ⌘⇧P, type to filter, Enter to launch; arrow keys navigate everywhere. If the shortcut doesn't bind automatically (e.g. it's taken by another extension or by Chrome on Windows/Linux), set one at chrome://extensions/shortcuts.
 - **Recent visits** — Your last 25 visited pages with timestamps, starrable in place
 - **Search** — Filter across projects, dashboards, and insights
 - **Per-project configuration** — Customize which tools are visible for each project
@@ -40,10 +40,10 @@ Install directly from the [Chrome Web Store](https://chrome.google.com/webstore/
 ## Setup
 
 1. Click the hedgehog icon in your toolbar
-3. Click "Open Settings"
-4. Enter your PostHog instance URL (e.g., `https://eu.posthog.com`)
-5. [Create a Personal API key](https://app.posthog.com/settings/user-api-keys) with scopes: `organization:read`, `project:read`, `dashboard:read`, `insight:read`
-6. Paste the key and click "Test Connection"
+2. Click "Open Settings"
+3. Enter your PostHog instance URL (e.g., `https://eu.posthog.com`)
+4. [Create a Personal API key](https://app.posthog.com/settings/user-api-keys) with scopes: `organization:read`, `project:read`, `dashboard:read`, `insight:read`
+5. Paste the key and click "Test Connection"
 
 ## Development
 

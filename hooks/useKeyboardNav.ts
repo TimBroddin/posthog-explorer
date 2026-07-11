@@ -29,6 +29,7 @@ export function useKeyboardNav({
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (e.isComposing) return
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         if (rows.length === 0) return
         e.preventDefault()
