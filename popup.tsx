@@ -4,9 +4,16 @@ import { Header } from "~components/Header"
 import { ProjectCard } from "~components/ProjectCard"
 import { RecentTab } from "~components/RecentTab"
 import { StarredTab } from "~components/StarredTab"
+import { useKeyboardNav, type NavRow } from "~hooks/useKeyboardNav"
 import { fetchProjectDetails } from "~lib/api"
 import { DEMO_DATA, DEMO_RECENTS, TOOLS } from "~lib/constants"
-import { reorderWithinGroup, starIcon, starKey, starUrl } from "~lib/starring"
+import {
+  orderStarredGroups,
+  reorderWithinGroup,
+  starIcon,
+  starKey,
+  starUrl
+} from "~lib/starring"
 import {
   addRecent,
   getCachedData,
@@ -310,6 +317,125 @@ function Popup() {
       .filter(Boolean) as CachedOrganization[]
   }, [sortedOrgs, search, settings])
 
+  const navRows = useMemo<NavRow[]>(() => {
+    if (!settings) return []
+    if (activeTab === "recent") {
+      return recents.map((r) => ({
+        key: `recent:${r.url}`,
+        open: () => handleOpenRecent(null, r)
+      }))
+    }
+    if (activeTab === "starred") {
+      const q = starredSearch.trim().toLowerCase()
+      return orderStarredGroups(
+        settings.starredItems,
+        settings.starredProjectOrder
+      )
+        .flatMap((g) => g.items)
+        .filter(
+          (it) =>
+            !q ||
+            it.itemName.toLowerCase().includes(q) ||
+            it.projectName.toLowerCase().includes(q)
+        )
+        .map((item) => ({
+          key: starKey(item),
+          open: () => handleOpenItem(null, item)
+        }))
+    }
+    // "all" tab: visible tool links + open foldout rows, top to bottom
+    const rows: NavRow[] = []
+    const searching = search.trim().length > 0
+    for (const org of filteredOrgs) {
+      for (const project of org.projects) {
+        if (!(expandedProjects.includes(project.id) || searching)) continue
+        const visibleTools =
+          settings.projectToolOverrides[project.id] ?? settings.visibleTools
+        for (const tool of TOOLS.filter((t) => visibleTools.includes(t.id))) {
+          if (tool.id === "dashboards" || tool.id === "insights") continue
+          const item: StarredItem = {
+            type: "tool",
+            projectId: project.id,
+            projectName: project.name,
+            itemId: tool.id,
+            itemName: tool.name
+          }
+          rows.push({
+            key: starKey(item),
+            open: () => handleOpenItem(null, item)
+          })
+        }
+        if (showDashboards.has(project.id)) {
+          for (const d of project.dashboards ?? []) {
+            const item: StarredItem = {
+              type: "dashboard",
+              projectId: project.id,
+              projectName: project.name,
+              itemId: d.id,
+              itemName: d.name
+            }
+            rows.push({
+              key: starKey(item),
+              open: () => handleOpenItem(null, item)
+            })
+          }
+        }
+        if (showInsights.has(project.id)) {
+          for (const ins of project.insights ?? []) {
+            const item: StarredItem = {
+              type: "insight",
+              projectId: project.id,
+              projectName: project.name,
+              itemId: ins.id,
+              itemName: ins.name,
+              shortId: ins.shortId
+            }
+            rows.push({
+              key: starKey(item),
+              open: () => handleOpenItem(null, item)
+            })
+          }
+        }
+      }
+    }
+    return rows
+  }, [
+    settings,
+    activeTab,
+    recents,
+    starredSearch,
+    search,
+    filteredOrgs,
+    expandedProjects,
+    showDashboards,
+    showInsights,
+    handleOpenItem,
+    handleOpenRecent
+  ])
+
+  const TAB_ORDER: Array<"all" | "starred" | "recent"> = [
+    "all",
+    "starred",
+    "recent"
+  ]
+  const selectedKey = useKeyboardNav({
+    rows: navRows,
+    searching:
+      activeTab === "all"
+        ? search.trim().length > 0
+        : activeTab === "starred"
+          ? starredSearch.trim().length > 0
+          : false,
+    onTabLeft: () => {
+      const i = TAB_ORDER.indexOf(activeTab)
+      setActiveTab(TAB_ORDER[(i + TAB_ORDER.length - 1) % TAB_ORDER.length])
+    },
+    onTabRight: () => {
+      const i = TAB_ORDER.indexOf(activeTab)
+      setActiveTab(TAB_ORDER[(i + 1) % TAB_ORDER.length])
+    }
+  })
+
   if (loading) return <div className="spinner">Loading...</div>
 
   if (!settings?.apiKey && !demoMode) {
@@ -370,6 +496,7 @@ function Popup() {
       }
       instanceUrl={settings.instanceUrl}
       isStarred={isStarred}
+      selectedKey={selectedKey}
       onToggle={() => handleToggleProject(project.id)}
       onToggleDashboards={() => {
         setShowDashboards((prev) => {
@@ -469,6 +596,7 @@ function Popup() {
           search={starredSearch}
           onSearchChange={setStarredSearch}
           isStarred={isStarred}
+          selectedKey={selectedKey}
           onOpenItem={handleOpenItem}
           onToggleStar={handleToggleStar}
           onReorderItems={handleReorderStarredItems}
@@ -480,6 +608,7 @@ function Popup() {
         <RecentTab
           recents={recents}
           isStarred={isStarred}
+          selectedKey={selectedKey}
           onOpenRecent={handleOpenRecent}
           onToggleStar={handleToggleStar}
         />

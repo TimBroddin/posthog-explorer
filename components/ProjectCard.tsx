@@ -1,5 +1,5 @@
 import { TOOLS } from "~lib/constants"
-import { starUrl } from "~lib/starring"
+import { starKey, starUrl } from "~lib/starring"
 import type {
   CachedProject,
   Dashboard,
@@ -17,6 +17,7 @@ export function ProjectCard({
   visibleTools,
   instanceUrl,
   isStarred,
+  selectedKey,
   onToggle,
   onToggleDashboards,
   onToggleInsights,
@@ -31,6 +32,7 @@ export function ProjectCard({
   visibleTools: string[]
   instanceUrl: string
   isStarred: (item: StarredItem) => boolean
+  selectedKey: string | null
   onToggle: () => void
   onToggleDashboards: () => void
   onToggleInsights: () => void
@@ -136,7 +138,8 @@ export function ProjectCard({
               return (
                 <span key={tool.id} className="tool-cell">
                   <a
-                    className="tool-link"
+                    className={`tool-link ${selectedKey === starKey(item) ? "is-selected" : ""}`}
+                    data-nav-key={starKey(item)}
                     href={starUrl(item, instanceUrl)}
                     onClick={(e) => onOpenItem(e, item)}>
                     {tool.icon} {tool.name}
@@ -168,7 +171,8 @@ export function ProjectCard({
                   return (
                     <div key={dashboard.id} className="foldout-row">
                       <a
-                        className="foldout-item"
+                        className={`foldout-item ${selectedKey === starKey(item) ? "is-selected" : ""}`}
+                        data-nav-key={starKey(item)}
                         href={starUrl(item, instanceUrl)}
                         onClick={(e) => onOpenItem(e, item)}>
                         {dashboard.name}
@@ -194,7 +198,8 @@ export function ProjectCard({
                 return (
                   <div key={insight.id} className="foldout-row">
                     <a
-                      className="foldout-item"
+                      className={`foldout-item ${selectedKey === starKey(item) ? "is-selected" : ""}`}
+                      data-nav-key={starKey(item)}
                       href={starUrl(item, instanceUrl)}
                       onClick={(e) => onOpenItem(e, item)}>
                       {insight.name}

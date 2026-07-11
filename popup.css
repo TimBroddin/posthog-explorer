@@ -563,3 +563,11 @@ body::-webkit-scrollbar-thumb:hover {
   color: var(--text-muted);
   flex-shrink: 0;
 }
+
+/* Keyboard selection */
+.recent-item.is-selected,
+.tool-link.is-selected,
+.foldout-item.is-selected {
+  background: var(--bg-hover);
+  box-shadow: inset 2px 0 0 var(--accent);
+}

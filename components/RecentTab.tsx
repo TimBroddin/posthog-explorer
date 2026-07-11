@@ -4,11 +4,13 @@ import { formatTimeAgo } from "~lib/utils"
 export function RecentTab({
   recents,
   isStarred,
+  selectedKey,
   onOpenRecent,
   onToggleStar
 }: {
   recents: RecentItem[]
   isStarred: (item: StarredItem) => boolean
+  selectedKey: string | null
   onOpenRecent: (e: React.MouseEvent | null, item: RecentItem) => void
   onToggleStar: (item: StarredItem) => void
 }) {
@@ -22,7 +24,8 @@ export function RecentTab({
         return (
           <div key={i} className="starred-row">
             <a
-              className="recent-item"
+              className={`recent-item ${selectedKey === `recent:${item.url}` ? "is-selected" : ""}`}
+              data-nav-key={`recent:${item.url}`}
               href={item.url}
               onClick={(e) => onOpenRecent(e, item)}>
               <span className="recent-icon">{item.icon}</span>

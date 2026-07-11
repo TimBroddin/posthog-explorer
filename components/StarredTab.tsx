@@ -29,12 +29,14 @@ function SortableStarRow({
   item,
   instanceUrl,
   disabled,
+  selectedKey,
   onOpenItem,
   onToggleStar
 }: {
   item: StarredItem
   instanceUrl: string
   disabled: boolean
+  selectedKey: string | null
   onOpenItem: (e: React.MouseEvent | null, item: StarredItem) => void
   onToggleStar: (item: StarredItem) => void
 }) {
@@ -63,7 +65,8 @@ function SortableStarRow({
       {...attributes}
       {...listeners}>
       <a
-        className="recent-item"
+        className={`recent-item ${selectedKey === starKey(item) ? "is-selected" : ""}`}
+        data-nav-key={starKey(item)}
         href={starUrl(item, instanceUrl)}
         onClick={(e) => onOpenItem(e, item)}>
         <span className="recent-icon">{starIcon(item)}</span>
@@ -123,6 +126,7 @@ export function StarredTab({
   search,
   onSearchChange,
   isStarred,
+  selectedKey,
   onOpenItem,
   onToggleStar,
   onReorderItems,
@@ -132,6 +136,7 @@ export function StarredTab({
   search: string
   onSearchChange: (v: string) => void
   isStarred: (item: StarredItem) => boolean
+  selectedKey: string | null
   onOpenItem: (e: React.MouseEvent | null, item: StarredItem) => void
   onToggleStar: (item: StarredItem) => void
   onReorderItems: (projectId: number, fromKey: string, toKey: string) => void
@@ -235,6 +240,7 @@ export function StarredTab({
                           item={item}
                           instanceUrl={settings.instanceUrl}
                           disabled={searching}
+                          selectedKey={selectedKey}
                           onOpenItem={onOpenItem}
                           onToggleStar={onToggleStar}
                         />
