@@ -6,7 +6,7 @@ import { RecentTab } from "~components/RecentTab"
 import { StarredTab } from "~components/StarredTab"
 import { useKeyboardNav, type NavRow } from "~hooks/useKeyboardNav"
 import { fetchProjectDetails } from "~lib/api"
-import { DEMO_DATA, DEMO_RECENTS, TOOLS } from "~lib/constants"
+import { DEMO_DATA, DEMO_RECENTS, DEMO_SETTINGS, TOOLS } from "~lib/constants"
 import {
   orderStarredGroups,
   reorderWithinGroup,
@@ -70,7 +70,11 @@ function Popup() {
       ])
       if (tabResult.activePopupTab) setActiveTabState(tabResult.activePopupTab)
       if (s.demoMode) {
-        setSettings(s)
+        setSettings({
+          ...s,
+          starredItems: DEMO_SETTINGS.starredItems,
+          starredProjectOrder: DEMO_SETTINGS.starredProjectOrder
+        })
         setCache(DEMO_DATA)
         setRecents(DEMO_RECENTS)
         setExpandedProjects(
@@ -93,8 +97,12 @@ function Popup() {
     }) => {
       if (changes.settings?.newValue) {
         const newSettings = changes.settings.newValue as Settings
-        setSettings(newSettings)
         if (newSettings.demoMode) {
+          setSettings({
+            ...newSettings,
+            starredItems: DEMO_SETTINGS.starredItems,
+            starredProjectOrder: DEMO_SETTINGS.starredProjectOrder
+          })
           setCache(DEMO_DATA)
           setRecents(DEMO_RECENTS)
           setExpandedProjects(
@@ -102,6 +110,8 @@ function Popup() {
               ? newSettings.expandedProjects
               : [1001]
           )
+        } else {
+          setSettings(newSettings)
         }
       }
       if (changes.cachedData?.newValue && !demoMode)
