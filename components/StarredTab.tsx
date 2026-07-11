@@ -12,7 +12,7 @@ import {
   verticalListSortingStrategy
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 
 import {
   orderStarredGroups,
@@ -146,6 +146,27 @@ export function StarredTab({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
   )
 
+  const suppressNextClick = useRef(false)
+
+  useEffect(() => {
+    const onClickCapture = (e: MouseEvent) => {
+      if (suppressNextClick.current) {
+        suppressNextClick.current = false
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
+    const onPointerDownCapture = () => {
+      suppressNextClick.current = false
+    }
+    window.addEventListener("click", onClickCapture, true)
+    window.addEventListener("pointerdown", onPointerDownCapture, true)
+    return () => {
+      window.removeEventListener("click", onClickCapture, true)
+      window.removeEventListener("pointerdown", onPointerDownCapture, true)
+    }
+  }, [])
+
   const groups = useMemo(
     () =>
       orderStarredGroups(settings.starredItems, settings.starredProjectOrder),
@@ -207,6 +228,9 @@ export function StarredTab({
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          onDragStart={() => {
+            suppressNextClick.current = true
+          }}
           onDragEnd={handleGroupDragEnd}>
           <SortableContext
             items={filtered.map((g) => `group-${g.projectId}`)}
@@ -220,6 +244,9 @@ export function StarredTab({
                   <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
+                    onDragStart={() => {
+                      suppressNextClick.current = true
+                    }}
                     onDragEnd={(e: DragEndEvent) => {
                       const { active, over } = e
                       if (over && active.id !== over.id) {
