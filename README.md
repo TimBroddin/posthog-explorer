@@ -11,8 +11,10 @@ A Chrome extension for quickly navigating your PostHog projects, dashboards, and
 - **Multi-org support** — See all your organizations and projects in one place
 - **Quick access** — Jump to any PostHog tool (dashboards, insights, session replay, feature flags, etc.)
 - **Dashboard & insight browser** — Expand to see individual dashboards and saved insights per project
-- **Star favorites** — Star dashboards and insights for quick access in the Starred tab
-- **Recent visits** — Track your recently visited PostHog pages
+- **Bookmark manager** — Star projects, tools, dashboards and insights; drag to reorder items and project groups in the Starred tab
+- **Project homepage** — Jump to a project's home with one click from any project row
+- **Keyboard quick-launch** — Open the popup with Ctrl+Shift+P / ⌘⇧P, type to filter, Enter to launch; arrow keys navigate everywhere
+- **Recent visits** — Your last 25 visited pages with timestamps, starrable in place
 - **Search** — Filter across projects, dashboards, and insights
 - **Per-project configuration** — Customize which tools are visible for each project
 - **Drag-and-drop ordering** — Reorder organizations and projects in settings

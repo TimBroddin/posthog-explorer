@@ -132,6 +132,13 @@ export const DEMO_SETTINGS: import("./types").Settings = {
   flatList: false,
   starredItems: [
     {
+      type: "project",
+      projectId: 1001,
+      projectName: "Hogflix Web App",
+      itemId: 1001,
+      itemName: "Hogflix Web App"
+    },
+    {
       type: "dashboard",
       projectId: 1001,
       projectName: "Hogflix Web App",
@@ -145,6 +152,13 @@ export const DEMO_SETTINGS: import("./types").Settings = {
       itemId: 2,
       itemName: "Signup → Activation Funnel",
       shortId: "def456"
+    },
+    {
+      type: "tool",
+      projectId: 1001,
+      projectName: "Hogflix Web App",
+      itemId: "replay",
+      itemName: "Session Replay"
     }
   ],
   starredProjectOrder: [],
@@ -157,20 +171,42 @@ export const DEMO_RECENTS: import("./types").RecentItem[] = [
     url: "#",
     icon: "📊",
     projectName: "Hogflix Web App",
-    timestamp: Date.now() - 60000
+    timestamp: Date.now() - 60000,
+    starRef: {
+      type: "dashboard",
+      projectId: 1001,
+      projectName: "Hogflix Web App",
+      itemId: 1,
+      itemName: "KPIs & North Star Metrics"
+    }
   },
   {
     name: "Weekly Active Users",
     url: "#",
     icon: "💡",
     projectName: "Hogflix Web App",
-    timestamp: Date.now() - 120000
+    timestamp: Date.now() - 7200000,
+    starRef: {
+      type: "insight",
+      projectId: 1001,
+      projectName: "Hogflix Web App",
+      itemId: 1,
+      itemName: "Weekly Active Users",
+      shortId: "abc123"
+    }
   },
   {
     name: "Mobile Engagement",
     url: "#",
     icon: "📊",
     projectName: "Hogflix Mobile",
-    timestamp: Date.now() - 300000
+    timestamp: Date.now() - 86400000,
+    starRef: {
+      type: "dashboard",
+      projectId: 1002,
+      projectName: "Hogflix Mobile",
+      itemId: 5,
+      itemName: "Mobile Engagement"
+    }
   }
 ]
