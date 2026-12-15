@@ -1,6 +1,8 @@
 import type { RecentItem, StarredItem } from "~lib/types"
 import { formatTimeAgo } from "~lib/utils"
 
+import { Icon } from "./ExplorerArt"
+
 export function RecentTab({
   recents,
   isStarred,
@@ -18,7 +20,7 @@ export function RecentTab({
     return <div className="no-results">No recent visits yet</div>
   }
   return (
-    <div className="recents" style={{ padding: "8px 14px" }}>
+    <div className="recents">
       {recents.map((item, i) => {
         const starred = item.starRef ? isStarred(item.starRef) : false
         return (
@@ -28,7 +30,9 @@ export function RecentTab({
               data-nav-key={`recent:${item.url}`}
               href={item.url}
               onClick={(e) => onOpenRecent(e, item)}>
-              <span className="recent-icon">{item.icon}</span>
+              <span className="recent-icon">
+                <Icon name={item.starRef?.type ?? "tool"} size={16} />
+              </span>
               <span className="recent-name">{item.name}</span>
               <span className="recent-project">{item.projectName}</span>
               <span className="recent-time">
@@ -40,7 +44,7 @@ export function RecentTab({
                 className={`star-btn ${starred ? "is-starred" : ""}`}
                 onClick={() => onToggleStar(item.starRef!)}
                 title={starred ? "Unstar" : "Star"}>
-                {starred ? "★" : "☆"}
+                <Icon name="star" size={16} />
               </button>
             )}
           </div>

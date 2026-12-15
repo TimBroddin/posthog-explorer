@@ -1,0 +1,211 @@
+@import "@fontsource-variable/dm-sans";
+:root {
+  color-scheme: light dark;
+  --bg: #f8f6f0;
+  --panel: #fffefa;
+  --ink: #2b251e;
+  --muted: #746b5f;
+  --border: #dfdbd1;
+  --hover: #f3f0e9;
+  --accent: #ba420d;
+  --highlight: #ffedd8;
+  --star: #df8700;
+  --shadow: 0 2px 2px #4f321009, 0 5px 16px #56381905;
+  --sky: #fff1cf;
+  --surface: var(--bg);
+  --surface-alt: var(--panel);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --accent-light: var(--highlight);
+  --accent-hover: #a83c0b;
+  --success: #297044;
+  --success-bg: #e1f4e3;
+  --error: #b52f1f;
+  --error-bg: #fceade;
+  --focus-ring: #ef742233;
+  --border-strong: #c5bcae;
+}
+body {
+  font-family: "DM Sans Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font-family: inherit;
+}
+svg.lucide {
+  flex: none;
+  stroke-width: 1.75;
+  vertical-align: middle;
+}
+.landscape {
+  display: block;
+  width: 100%;
+  background: linear-gradient(#ffebc3, #fff3db 70%);
+  pointer-events: none;
+}
+.sun {
+  fill: #ffbc46;
+}
+.clouds {
+  fill: #fffaf0;
+}
+.peaks {
+  fill: #ffda90;
+}
+.ridge {
+  fill: #ffb360;
+}
+.grove {
+  fill: #ee8044;
+}
+.near {
+  fill: #bb4c29;
+}
+.ground {
+  fill: #84331e;
+}
+.birds {
+  stroke: #853920;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  font-size: 15px;
+  letter-spacing: -0.4px;
+  font-weight: 780;
+  box-shadow:
+    inset 0 1px 2px #fff8,
+    inset 0 -2px 3px #44220010,
+    0 1px 2px #4422000c;
+}
+.color0 {
+  background: #caecdb;
+  color: #1c6249;
+}
+.color1 {
+  background: #ffd8ad;
+  color: #98390a;
+}
+.color2 {
+  background: #d6e3ff;
+  color: #344caa;
+}
+.color3 {
+  background: #e8dbff;
+  color: #693cab;
+}
+.color4 {
+  background: #ffd6df;
+  color: #96324c;
+}
+.panel-error {
+  position: fixed;
+  left: 8px;
+  top: 8px;
+  z-index: 10;
+  background: var(--error-bg);
+  color: var(--error);
+  padding: 6px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191e;
+    --panel: #21242b;
+    --ink: #faf5eb;
+    --muted: #b0b3bd;
+    --border: #393d47;
+    --hover: #2e323a;
+    --accent: #ffa16a;
+    --highlight: #473325;
+    --star: #ffbf48;
+    --shadow: 0 1px 3px #0002;
+    --sky: #23263e;
+    --accent-hover: #ffb085;
+    --border-strong: #555863;
+    --success: #96e6ac;
+    --success-bg: #193425;
+    --error: #ff997d;
+    --error-bg: #41271d;
+  }
+  .landscape {
+    background: linear-gradient(#20243c, #544471 75%, #be735c);
+  }
+  .sun {
+    fill: #fff1b1;
+  }
+  .clouds {
+    fill: #8172a3;
+  }
+  .peaks {
+    fill: #785c89;
+  }
+  .ridge {
+    fill: #514573;
+  }
+  .grove {
+    fill: #39365b;
+  }
+  .near {
+    fill: #282746;
+  }
+  .ground {
+    fill: #171934;
+  }
+  .birds {
+    stroke: #f6dcb1;
+  }
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+button {
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s,
+    transform 0.16s;
+}
+button:active:not(:disabled) {
+  scale: 0.97;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes favorite {
+  50% {
+    transform: scale(1.23) rotate(10deg);
+  }
+}
+.details,
+.project-content,
+.foldout,
+.content-section {
+  animation: reveal 0.18s ease-out;
+}
+.star:focus[aria-pressed="true"] svg,
+.star-btn:focus.is-starred svg {
+  animation: favorite 0.26s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scale: none !important;
+  }
+}

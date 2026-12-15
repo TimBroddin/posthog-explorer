@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import { Icon, Landscape } from "~components/ExplorerArt"
 import { Header } from "~components/Header"
 import { ProjectCard } from "~components/ProjectCard"
 import { RecentTab } from "~components/RecentTab"
@@ -13,6 +14,7 @@ import {
   DEMO_SETTINGS,
   TOOLS
 } from "~lib/constants"
+import { visibleOrganizations } from "~lib/library"
 import {
   orderStarredGroups,
   reorderWithinGroup,
@@ -152,7 +154,7 @@ function Popup() {
         const project = cache.organizations
           .flatMap((o) => o.projects)
           .find((p) => p.id === projectId)
-        if (project && !project.dashboards) {
+        if (project && (!project.dashboards || !project.insights)) {
           setLoadingProjects((prev) => new Set([...prev, projectId]))
           try {
             const details = await fetchProjectDetails(
@@ -280,37 +282,10 @@ function Popup() {
     [settings, demoMode]
   )
 
-  const sortedOrgs = useMemo(() => {
-    if (!cache?.organizations || !settings) return []
-    const visible = cache.organizations
-      .filter((org) => !settings.hiddenOrgs.includes(org.id))
-      .map((org) => ({
-        ...org,
-        projects: org.projects.filter(
-          (p) => !settings.hiddenProjects.includes(p.id)
-        )
-      }))
-      .filter((org) => org.projects.length > 0)
-    visible.sort((a, b) => {
-      const ai = settings.orgOrder.indexOf(a.id),
-        bi = settings.orgOrder.indexOf(b.id)
-      if (ai === -1 && bi === -1) return a.name.localeCompare(b.name)
-      if (ai === -1) return 1
-      if (bi === -1) return -1
-      return ai - bi
-    })
-    for (const org of visible) {
-      org.projects.sort((a, b) => {
-        const ai = settings.projectOrder.indexOf(a.id),
-          bi = settings.projectOrder.indexOf(b.id)
-        if (ai === -1 && bi === -1) return a.name.localeCompare(b.name)
-        if (ai === -1) return 1
-        if (bi === -1) return -1
-        return ai - bi
-      })
-    }
-    return visible
-  }, [cache, settings])
+  const sortedOrgs = useMemo(
+    () => visibleOrganizations(cache, settings),
+    [cache, settings]
+  )
 
   const filteredOrgs = useMemo(() => {
     if (!search.trim()) return sortedOrgs
@@ -459,21 +434,32 @@ function Popup() {
 
   if (!settings?.apiKey && !demoMode) {
     return (
-      <div className="empty-state">
-        <h3>Welcome to PostHog Explorer</h3>
-        <p>Set up your API key to get started.</p>
-        <button onClick={handleOpenSettings}>Open Settings</button>
-      </div>
+      <>
+        <Header onSettings={handleOpenSettings} />
+        <Landscape />
+        <div className="empty-state">
+          <h3>Your PostHog shortcuts</h3>
+          <p>
+            Connect PostHog to find projects and star your favorite dashboards.
+          </p>
+          <button onClick={handleOpenSettings}>
+            Open Settings <Icon name="arrow" size={16} />
+          </button>
+        </div>
+      </>
     )
   }
 
   if (cache?.lastError?.includes("401")) {
     return (
-      <div className="empty-state">
-        <h3>Authentication Failed</h3>
-        <p>Your API key appears to be invalid. Check your settings.</p>
-        <button onClick={handleOpenSettings}>Open Settings</button>
-      </div>
+      <>
+        <Header onSettings={handleOpenSettings} />
+        <div className="empty-state">
+          <h3>Authentication Failed</h3>
+          <p>Your API key appears to be invalid. Check your settings.</p>
+          <button onClick={handleOpenSettings}>Open Settings</button>
+        </div>
+      </>
     )
   }
 
@@ -554,23 +540,24 @@ function Popup() {
         <button
           className={`tab ${activeTab === "all" ? "is-active" : ""}`}
           onClick={() => setActiveTab("all")}>
-          All
+          <Icon name="project" size={16} /> Projects
         </button>
         <button
           className={`tab ${activeTab === "starred" ? "is-active" : ""}`}
           onClick={() => setActiveTab("starred")}>
-          Starred
+          <Icon name="star" size={16} /> Starred
         </button>
         <button
           className={`tab ${activeTab === "recent" ? "is-active" : ""}`}
           onClick={() => setActiveTab("recent")}>
-          Recent
+          <Icon name="clock" size={16} /> Recent
         </button>
       </div>
 
       {activeTab === "all" && (
         <>
           <div className="search">
+            <Icon name="search" size={17} />
             <input
               type="text"
               placeholder="Search projects, dashboards, insights..."

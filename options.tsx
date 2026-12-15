@@ -17,6 +17,8 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
+import { Plug, Blocks, FolderClosed, RefreshCw, ArrowUpRight, Check } from "lucide-react"
+import { Landscape, hedgehog, ToolIcon } from "~components/ExplorerArt"
 import { testConnection } from "~lib/api"
 import { TOOLS } from "~lib/constants"
 import { getCachedData, getSettings, saveSettings } from "~lib/storage"
@@ -147,6 +149,15 @@ function Options() {
       }
     }
     load()
+    function changed(changes:Record<string,chrome.storage.StorageChange>) {
+      if(changes.cachedData){
+        const cache=changes.cachedData.newValue
+        setCachedData(cache)
+        setLastRefreshed(cache?.lastRefreshed ?? null)
+      }
+    }
+    chrome.storage.onChanged.addListener(changed)
+    return ()=>chrome.storage.onChanged.removeListener(changed)
   }, [])
 
   const updateSettingDebounced = useCallback(
@@ -154,7 +165,9 @@ function Options() {
       if (!settings) return
       setSettings({ ...settings, [key]: value })
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
-      saveTimerRef.current = setTimeout(() => { saveSettings({ [key]: value }) }, 500)
+      // Save both fields together when the URL and key are pasted in quick succession.
+      const connection = { instanceUrl: settings.instanceUrl, apiKey: settings.apiKey, [key]: value }
+      saveTimerRef.current = setTimeout(() => { saveSettings(connection) }, 500)
     },
     [settings]
   )
@@ -179,7 +192,9 @@ function Options() {
 
   const handleTestConnection = useCallback(async () => {
     if (!settings) return
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
     setTesting(true)
+    await saveSettings({ instanceUrl: settings.instanceUrl, apiKey: settings.apiKey })
     setTestStatus(null)
     const result = await testConnection(settings.instanceUrl, settings.apiKey)
     setTestStatus(result.success
@@ -277,24 +292,19 @@ function Options() {
   const isCustomUrl = settings.instanceUrl.length > 0 && !settings.instanceUrl.includes("posthog.com")
 
   const navItems = [
-    { id: "connection", label: "Connection", icon: "🔗" },
-    { id: "tools", label: "Tools", icon: "🧰" },
-    { id: "projects", label: "Projects", icon: "📁" },
-    { id: "cache", label: "Cache", icon: "🔄" }
+    { id: "connection", label: "Connection", icon: Plug },
+    { id: "tools", label: "Tools", icon: Blocks },
+    { id: "projects", label: "Projects", icon: FolderClosed },
+    { id: "cache", label: "Cache", icon: RefreshCw }
   ]
 
   return (
     <div className="options-root">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <div className="sidebar-logo">
-            <svg width="20" height="20" viewBox="0 0 128 128" fill="none">
-              <path d="M64 128C99.3462 128 128 99.3462 128 64C128 28.6538 99.3462 0 64 0C28.6538 0 0 28.6538 0 64C0 99.3462 28.6538 128 64 128Z" fill="#F54E00" />
-              <path d="M42 42h44v44H42z" fill="white" />
-            </svg>
-          </div>
+          <img className="sidebar-logo" alt="" src={hedgehog}/>
           <div>
-            <div className="sidebar-title">PostHog Explorer</div>
+            <div className="sidebar-title">PostHog <span>Explorer</span></div>
             <div className="sidebar-sub">Settings</div>
           </div>
         </div>
@@ -302,13 +312,15 @@ function Options() {
           {navItems.map((item) => (
             <button
               key={item.id}
+              aria-current={activeSection===item.id?"page":undefined}
               className={`sidebar-nav-item ${activeSection === item.id ? "is-active" : ""}`}
               onClick={() => setActiveSection(item.id)}>
-              <span className="sidebar-nav-icon">{item.icon}</span>
+              <item.icon size={18}/>
               {item.label}
             </button>
           ))}
         </nav>
+        <div className="sidebar-art"><Landscape/></div>
         <div className="sidebar-footer">
           {lastRefreshed && <span className="sidebar-cache-status">Updated {formatTimeAgo(lastRefreshed)}</span>}
           <div className="sidebar-credit">
@@ -326,15 +338,15 @@ function Options() {
             <p className="content-desc">Connect to your PostHog instance with a personal API key.</p>
             <div className="card">
               <div className="field">
-                <label className="field-label">Instance URL</label>
-                <input className="field-input" type="text" value={settings.instanceUrl}
+                <label className="field-label" htmlFor="instance">Instance URL</label>
+                <input id="instance" className="field-input" type="text" value={settings.instanceUrl}
                   onChange={(e) => updateSettingDebounced("instanceUrl", e.target.value)}
                   placeholder="https://us.posthog.com" />
               </div>
               <div className="field">
-                <label className="field-label">Personal API Key</label>
+                <label className="field-label" htmlFor="key">Personal API key</label>
                 <div className="field-input-wrap">
-                  <input className="field-input" type={showApiKey ? "text" : "password"} value={settings.apiKey}
+                  <input id="key" className="field-input" type={showApiKey ? "text" : "password"} value={settings.apiKey}
                     onChange={(e) => updateSettingDebounced("apiKey", e.target.value)} placeholder="phx_..." />
                   <button className="field-input-action" onClick={() => setShowApiKey(!showApiKey)} type="button">
                     {showApiKey ? "Hide" : "Show"}
@@ -342,8 +354,9 @@ function Options() {
                 </div>
                 <p className="field-hint">
                   <a href={`${settings.instanceUrl.replace(/\/$/, "")}/settings/user-api-keys`}
-                    target="_blank" rel="noopener noreferrer">Create a key</a>
-                  {" "}with scopes: <strong>organization:read</strong>, <strong>project:read</strong>, <strong>dashboard:read</strong>, <strong>insight:read</strong>
+                    target="_blank" rel="noopener noreferrer">Create a key <ArrowUpRight size={13}/></a>
+                  {" "}with these read permissions
+                  <span className="scopes">{["organization", "project", "dashboard", "insight"].map(scope=><code key={scope}>{scope}:read</code>)}</span>
                 </p>
               </div>
               <div className="card-actions">
@@ -361,7 +374,7 @@ function Options() {
               <label className="switch-row">
                 <div>
                   <span className="switch-label">Demo mode</span>
-                  <p className="field-hint" style={{ margin: 0 }}>Show fake data in the popup — useful for screenshots.</p>
+                  <p className="field-hint" style={{ margin: 0 }}>Preview sample data in the new tab, sidebar and popup.</p>
                 </div>
                 <button className={`switch ${settings.demoMode ? "is-on" : ""}`}
                   onClick={() => updateSetting("demoMode", !settings.demoMode)}
@@ -380,9 +393,9 @@ function Options() {
             <div className="card">
               <div className="chip-grid">
                 {TOOLS.map((tool) => (
-                  <button key={tool.id} className={`chip ${settings.visibleTools.includes(tool.id) ? "is-active" : ""}`}
+                  <button key={tool.id} aria-pressed={settings.visibleTools.includes(tool.id)} className={`chip ${settings.visibleTools.includes(tool.id) ? "is-active" : ""}`}
                     onClick={() => handleToggleTool(tool.id)}>
-                    <span className="chip-icon">{tool.icon}</span>{tool.name}
+                    <ToolIcon id={tool.id}/>{tool.name}<Check className="check" size={16}/>
                   </button>
                 ))}
               </div>
@@ -390,10 +403,17 @@ function Options() {
           </section>
         )}
 
+        {activeSection === "projects" && !cachedData?.organizations.length && (
+          <section className="content-section">
+            <h2 className="content-title">Organizations & projects</h2>
+            <p className="content-desc">Connect PostHog to choose which projects appear in Explorer.</p>
+            <button className="btn btn-primary" onClick={()=>setActiveSection("connection")}>Connection settings</button>
+          </section>
+        )}
         {activeSection === "projects" && cachedData && cachedData.organizations.length > 0 && (
           <section className="content-section">
             <h2 className="content-title">Organizations & projects</h2>
-            <p className="content-desc">Drag to reorder. Hidden items won't appear in the popup.</p>
+            <p className="content-desc">Drag to reorder projects or hide ones you rarely use.</p>
             <div className="card">
               <label className="switch-row">
                 <span className="switch-label">Flat list (no org headers)</span>
@@ -444,9 +464,9 @@ function Options() {
                                         {TOOLS.map((tool) => {
                                           const eff = settings.projectToolOverrides[project.id] ?? settings.visibleTools
                                           return (
-                                            <button key={tool.id} className={`chip chip-sm ${eff.includes(tool.id) ? "is-active" : ""}`}
+                                            <button key={tool.id} aria-pressed={eff.includes(tool.id)} className={`chip chip-sm ${eff.includes(tool.id) ? "is-active" : ""}`}
                                               onClick={() => handleToggleProjectTool(project.id, tool.id)}>
-                                              <span className="chip-icon">{tool.icon}</span>{tool.name}
+                                              <ToolIcon id={tool.id}/>{tool.name}<Check className="check" size={16}/>
                                             </button>
                                           )
                                         })}

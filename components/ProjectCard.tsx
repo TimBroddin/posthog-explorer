@@ -8,6 +8,8 @@ import type {
   ToolDefinition
 } from "~lib/types"
 
+import { Avatar, Icon, ToolIcon } from "./ExplorerArt"
+
 export function ProjectCard({
   project,
   expanded,
@@ -75,7 +77,16 @@ export function ProjectCard({
   return (
     <div className="project-card">
       <div className="project-header" onClick={onToggle}>
-        <span className="project-name">{project.name}</span>
+        <button
+          className="project-name"
+          aria-expanded={expanded}
+          onClick={(event) => {
+            event.stopPropagation()
+            onToggle()
+          }}>
+          <Avatar id={project.id} name={project.name} />
+          {project.name}
+        </button>
         <span className="project-actions">
           <button
             className={`row-btn star-btn ${isStarred(projectItem()) ? "is-starred" : ""}`}
@@ -86,7 +97,7 @@ export function ProjectCard({
             title={
               isStarred(projectItem()) ? "Unstar project" : "Star project"
             }>
-            {isStarred(projectItem()) ? "★" : "☆"}
+            <Icon name="star" size={16} />
           </button>
           <button
             className="row-btn home-btn"
@@ -95,10 +106,12 @@ export function ProjectCard({
               onOpenItem(null, projectItem())
             }}
             title="Open project homepage">
-            ↗
+            <Icon name="tool" size={16} />
           </button>
         </span>
-        <span className="project-chevron">{expanded ? "▼" : "▶"}</span>
+        <span className="project-chevron">
+          <Icon name="down" size={16} />
+        </span>
       </div>
 
       {expanded && (
@@ -115,7 +128,8 @@ export function ProjectCard({
                       e.preventDefault()
                       onToggleDashboards()
                     }}>
-                    {tool.icon} {tool.name} {showDashboards ? "▴" : "▾"}
+                    <ToolIcon id={tool.id} /> {tool.name}{" "}
+                    {showDashboards ? "▴" : "▾"}
                   </a>
                 )
               }
@@ -129,7 +143,8 @@ export function ProjectCard({
                       e.preventDefault()
                       onToggleInsights()
                     }}>
-                    {tool.icon} {tool.name} {showInsights ? "▴" : "▾"}
+                    <ToolIcon id={tool.id} /> {tool.name}{" "}
+                    {showInsights ? "▴" : "▾"}
                   </a>
                 )
               }
@@ -142,7 +157,7 @@ export function ProjectCard({
                     data-nav-key={starKey(item)}
                     href={starUrl(item, instanceUrl)}
                     onClick={(e) => onOpenItem(e, item)}>
-                    {tool.icon} {tool.name}
+                    <ToolIcon id={tool.id} /> {tool.name}
                   </a>
                   <button
                     className={`tool-star star-btn ${starred ? "is-starred" : ""}`}
@@ -151,7 +166,7 @@ export function ProjectCard({
                       onToggleStar(item)
                     }}
                     title={starred ? "Unstar" : "Star"}>
-                    {starred ? "★" : "☆"}
+                    <Icon name="star" size={14} />
                   </button>
                 </span>
               )
@@ -181,7 +196,7 @@ export function ProjectCard({
                         className={`star-btn ${starred ? "is-starred" : ""}`}
                         onClick={() => onToggleStar(item)}
                         title={starred ? "Unstar" : "Star"}>
-                        {starred ? "★" : "☆"}
+                        <Icon name="star" size={14} />
                       </button>
                     </div>
                   )
@@ -208,7 +223,7 @@ export function ProjectCard({
                       className={`star-btn ${starred ? "is-starred" : ""}`}
                       onClick={() => onToggleStar(item)}
                       title={starred ? "Unstar" : "Star"}>
-                      {starred ? "★" : "☆"}
+                      <Icon name="star" size={14} />
                     </button>
                   </div>
                 )

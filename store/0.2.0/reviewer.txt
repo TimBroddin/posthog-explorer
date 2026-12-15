@@ -1,0 +1,8 @@
+PostHog Explorer replaces the New Tab page with a PostHog shortcut launcher. The toolbar and side panel provide alternate access to the same destinations. Search filters PostHog names locally and does not provide web search.
+
+No credentials are needed to try the sample interface.
+
+1. In a clean profile, open a new tab and choose Try demo. Open All projects, expand Dashboards and toggle a star. Return to Favorites. Type “Mobile” in the search field and use the arrow keys. This preview is local to the tab.
+2. Choose Exit demo, open Settings and enable Demo mode under Connection. Open a new tab, choose Open sidebar and switch tabs. The panel remains open. In the toolbar popup, try Projects, Starred and Recent. Drag a starred item within its group. Demo changes are temporary. Demo links intentionally do not navigate.
+3. Disable Demo mode for live testing. Use a test PostHog instance and a personal API key with organization:read, project:read, dashboard:read and insight:read. For a self-hosted HTTPS instance, grant access to that origin. Click Test Connection.
+4. Open a new tab, star a dashboard and verify it appears in the sidebar and toolbar. Opening the dashboard from the sidebar launches a separate tab. Sign in to the test PostHog workspace to view the destination.

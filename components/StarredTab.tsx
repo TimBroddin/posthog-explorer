@@ -16,12 +16,13 @@ import { useEffect, useMemo, useRef } from "react"
 
 import {
   orderStarredGroups,
-  starIcon,
   starKey,
   starUrl,
   type StarredGroup
 } from "~lib/starring"
 import type { Settings, StarredItem } from "~lib/types"
+
+import { Avatar, Icon, ToolIcon } from "./ExplorerArt"
 
 function SortableStarRow({
   item,
@@ -69,14 +70,20 @@ function SortableStarRow({
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
         onClick={(e) => onOpenItem(e, item)}>
-        <span className="recent-icon">{starIcon(item)}</span>
+        <span className="recent-icon">
+          {item.type === "tool" ? (
+            <ToolIcon id={item.itemId} />
+          ) : (
+            <Icon name={item.type} size={16} />
+          )}
+        </span>
         <span className="recent-name">{item.itemName}</span>
       </a>
       <button
         className="star-btn is-starred"
         onClick={() => onToggleStar(item)}
         title="Unstar">
-        ★
+        <Icon name="star" size={16} />
       </button>
     </div>
   )
@@ -114,6 +121,7 @@ function SortableStarGroup({
         className="section-header starred-group-header"
         {...attributes}
         {...listeners}>
+        <Avatar id={group.projectId} name={group.projectName} />
         {group.projectName}
       </div>
       {children}
@@ -214,6 +222,7 @@ export function StarredTab({
   return (
     <>
       <div className="search">
+        <Icon name="search" size={17} />
         <input
           type="text"
           placeholder="Search starred..."

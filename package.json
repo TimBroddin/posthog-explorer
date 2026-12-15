@@ -1,8 +1,8 @@
 {
   "name": "posthog-explorer",
   "displayName": "PostHog Explorer",
-  "version": "0.1.0",
-  "description": "Quickly navigate your PostHog projects, dashboards, and insights.",
+  "version": "0.2.0",
+  "description": "Replaces your New Tab page with PostHog shortcuts. Open favorite projects and dashboards from the sidebar or toolbar, too.",
   "author": "Titans of Industry",
   "scripts": {
     "dev": "plasmo dev",
@@ -13,6 +13,8 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "lucide-react": "0.577.0",
     "plasmo": "0.90.5",
     "react": "18.2.0",
     "react-dom": "18.2.0"

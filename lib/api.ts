@@ -13,10 +13,15 @@ import { delay } from "./utils"
 async function apiFetch<T>(
   instanceUrl: string,
   apiKey: string,
-  path: string
+  path: string,
+  signal?: AbortSignal
 ): Promise<T> {
-  const url = `${instanceUrl.replace(/\/$/, "")}${path}`
+  const url = path.startsWith("http") ? path : `${instanceUrl.replace(/\/$/, "")}${path}`
+  if (new URL(url).origin !== new URL(instanceUrl).origin) {
+    throw new Error("Unexpected PostHog pagination host")
+  }
   const response = await fetch(url, {
+    signal,
     headers: { Authorization: `Bearer ${apiKey}` }
   })
   if (!response.ok) {
@@ -28,20 +33,15 @@ async function apiFetch<T>(
 async function fetchAllPages<T>(
   instanceUrl: string,
   apiKey: string,
-  path: string
+  path: string,
+  signal?: AbortSignal
 ): Promise<T[]> {
   const all: T[] = []
   let currentPath: string | null = path
   while (currentPath) {
-    const isFullUrl = currentPath.startsWith("http")
-    const response = isFullUrl
-      ? await fetch(currentPath, {
-          headers: { Authorization: `Bearer ${apiKey}` }
-        }).then((r) => {
-          if (!r.ok) throw new Error(`PostHog API error: ${r.status}`)
-          return r.json() as Promise<ApiPaginatedResponse<T>>
-        })
-      : await apiFetch<ApiPaginatedResponse<T>>(instanceUrl, apiKey, currentPath)
+    const response = await apiFetch<ApiPaginatedResponse<T>>(
+      instanceUrl, apiKey, currentPath, signal
+    )
     all.push(...response.results)
     currentPath = response.next
     if (currentPath) await delay(API_CALL_DELAY_MS)
@@ -64,10 +64,10 @@ export async function fetchOrganizations(
 }
 
 export async function fetchDashboards(
-  instanceUrl: string, apiKey: string, projectId: number
+  instanceUrl: string, apiKey: string, projectId: number, signal?: AbortSignal
 ): Promise<Dashboard[]> {
   const dashboards = await fetchAllPages<ApiDashboard>(
-    instanceUrl, apiKey, `/api/projects/${projectId}/dashboards/?limit=100`
+    instanceUrl, apiKey, `/api/projects/${projectId}/dashboards/?limit=100`, signal
   )
   return dashboards.map((d) => ({ id: d.id, name: d.name }))
 }
