@@ -1,0 +1,26 @@
+PostHog Explorer replaces Chrome’s New Tab page with shortcuts to your PostHog projects and dashboards. Star the dashboards you check every morning, then open them in one click. You can also keep the same favorites in Chrome’s side panel while you work.
+
+WHAT’S NEW IN 0.2.0
+
+• A new tab with your favorite projects, dashboards and recently opened links.
+• A persistent sidebar that opens destinations in separate tabs.
+• A redesigned toolbar popup and settings page, with light and dark themes.
+• A temporary demo you can try before connecting an account.
+
+FIND THE RIGHT DASHBOARD
+
+Search across projects, favorites and cached dashboards. Load more dashboards on demand. With the page focused, press / to search, use the arrow keys to select a result and press Enter to open it. Search filters your PostHog shortcuts locally. Your default web search provider stays the same.
+
+KEEP YOUR WORKSPACES ORGANIZED
+
+Group favorites by project and drag them into order in the toolbar’s Starred view. Hide projects you rarely use and choose which tools appear for each project. Jump straight to saved insights, Session Replay, Feature Flags and more.
+
+GET STARTED
+
+Open a new tab and choose Try demo, or connect PostHog Cloud or a self-hosted HTTPS instance. For live data, use a personal API key with organization:read, project:read, dashboard:read and insight:read. You’ll need to be signed in to PostHog to view private destinations.
+
+PRIVACY
+
+The extension stores your API key, instance URL, workspace names and IDs, preferences and favorites locally in your Chrome profile. Recent keeps the last 25 distinct PostHog links opened through Explorer and their timestamps. The extension sends API requests directly to your configured PostHog instance. It does not read your general browsing history or send analytics to the developer.
+
+PostHog Explorer is an independent community tool and is not affiliated with or endorsed by PostHog.
